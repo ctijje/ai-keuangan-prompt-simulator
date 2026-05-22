@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI untuk Keuangan Pribadi</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --purple: #7c3aed;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0fdf4;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1d4ed8 100%);
+      padding: 40px 24px 48px;
+      text-align: center;
+    }
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.15); color: white;
+      padding: 6px 16px; border-radius: 100px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    header h1 {
+      font-size: clamp(26px, 5vw, 42px); font-weight: 900;
+      color: white; letter-spacing: -0.5px; margin-bottom: 10px;
+    }
+    header p { font-size: 16px; color: rgba(255,255,255,0.75); max-width: 500px; margin: 0 auto; }
+
+    /* ── MAIN ── */
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    /* ── SIMULATOR BOX ── */
+    .sim-container {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+      border: 1px solid var(--gray-200); margin-bottom: 28px;
+    }
+    .sim-header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1d4ed8 100%);
+      padding: 18px 24px; display: flex; align-items: center; gap: 12px;
+    }
+    .sim-avatar {
+      width: 40px; height: 40px; background: var(--emerald);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .sim-header h2 { color: white; font-size: 16px; font-weight: 700; }
+    .sim-header p { color: rgba(255,255,255,0.7); font-size: 12px; }
+    .sim-body { padding: 24px; }
+
+    /* ── STEP LABEL ── */
+    .step-label {
+      font-size: 12px; font-weight: 700; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px;
+    }
+
+    /* ── SCENARIO GRID ── */
+    .scenario-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px; margin-bottom: 28px;
+    }
+    .sc-card {
+      padding: 14px 10px; border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 0.2s; background: white; text-align: center;
+    }
+    .sc-card:hover { border-color: var(--emerald); background: #f0fdf4; transform: translateY(-2px); }
+    .sc-card.active { border-color: var(--emerald); background: #f0fdf4; }
+    .sc-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+    .sc-title { font-size: 12px; font-weight: 700; color: var(--navy); }
+    .sc-desc { font-size: 11px; color: var(--gray-600); margin-top: 2px; }
+
+    /* ── CHALLENGE PANEL ── */
+    #challenge-panel { display: none; }
+    .challenge-box {
+      background: #eff6ff; border-radius: var(--radius-sm);
+      padding: 16px 18px; margin-bottom: 16px;
+      border-left: 4px solid var(--blue);
+    }
+    .challenge-box .challenge-title {
+      font-size: 13px; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px;
+    }
+    .challenge-box p { font-size: 14px; color: var(--navy); line-height: 1.6; }
+
+    /* ── CROFC REMINDER ── */
+    .crofc-reminder {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .crofc-chip {
+      padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .crofc-chip.c { background: #dbeafe; color: #1d4ed8; }
+    .crofc-chip.r { background: #ede9fe; color: #6d28d9; }
+    .crofc-chip.o { background: #d1fae5; color: #065f46; }
+    .crofc-chip.f { background: #fef3c7; color: #92400e; }
+    .crofc-chip.k { background: #fee2e2; color: #991b1b; }
+
+    /* ── USER PROMPT TEXTAREA ── */
+    .prompt-textarea {
+      width: 100%; min-height: 140px; padding: 14px 16px;
+      border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 14px; font-family: inherit; resize: vertical;
+      transition: border-color 0.2s; background: var(--gray-50);
+      line-height: 1.6;
+    }
+    .prompt-textarea:focus { outline: none; border-color: var(--blue); background: white; }
+    .prompt-char-hint { font-size: 12px; color: var(--gray-400); margin-top: 6px; }
+
+    .btn-submit {
+      margin-top: 14px; width: 100%;
+      background: var(--navy); color: white; padding: 14px;
+      border-radius: var(--radius-sm); font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-submit:hover { background: var(--blue); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ── RESULT PANEL ── */
+    #result-panel { display: none; animation: slideIn 0.4s ease; }
+    #result-panel.show { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .result-divider {
+      height: 1px; background: var(--gray-200); margin: 24px 0;
+    }
+
+    /* User's prompt recap */
+    .user-prompt-recap {
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 14px 16px; border: 1px solid var(--gray-200); margin-bottom: 4px;
+    }
+    .recap-label {
+      font-size: 11px; font-weight: 700; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+    .user-prompt-text { font-size: 13px; color: var(--gray-700); line-height: 1.6; white-space: pre-wrap; }
+
+    /* CROFC self-check */
+    .self-check {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0;
+    }
+    .sc-check-item {
+      padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .sc-check-item.found { background: #d1fae5; color: #065f46; }
+    .sc-check-item.missing { background: #fee2e2; color: #991b1b; }
+
+    /* Kunci prompt section */
+    .kunci-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .kunci-badge {
+      background: var(--amber); color: white; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .kunci-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+    /* Annotated prompt */
+    .annotated-prompt {
+      border: 1px solid var(--gray-200); border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .ap-line {
+      display: flex; gap: 0; align-items: stretch;
+      border-bottom: 1px solid var(--gray-200); font-size: 13.5px; line-height: 1.65;
+    }
+    .ap-line:last-child { border-bottom: none; }
+    .ap-tag {
+      padding: 10px 12px; font-size: 10px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+      width: 90px; display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 12px;
+    }
+    .ap-tag.c { background: #dbeafe; color: #1d4ed8; }
+    .ap-tag.r { background: #ede9fe; color: #6d28d9; }
+    .ap-tag.o { background: #d1fae5; color: #065f46; }
+    .ap-tag.f { background: #fef3c7; color: #92400e; }
+    .ap-tag.k { background: #fee2e2; color: #991b1b; }
+    .ap-content { padding: 10px 14px; color: var(--gray-800); border-left: 1px solid var(--gray-200); }
+
+    /* AI Output */
+    .output-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .output-avatar {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; flex-shrink: 0;
+    }
+    .output-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .output-sub { font-size: 11px; color: var(--gray-400); }
+    .output-body {
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 20px; font-size: 14px; line-height: 1.75;
+      color: var(--gray-800); border: 1px solid var(--gray-200);
+    }
+    .output-body strong { color: var(--navy); }
+    .output-body ul, .output-body ol { padding-left: 18px; margin: 6px 0; }
+    .output-body li { margin: 3px 0; }
+    .output-body table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+    .output-body th, .output-body td { padding: 7px 10px; border: 1px solid var(--gray-200); }
+    .output-body th { background: var(--gray-100); }
+
+    .pro-tip {
+      margin-top: 12px; padding: 12px 16px; background: #ecfdf5;
+      border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);
+      font-size: 13px; color: #065f46; line-height: 1.6;
+    }
+
+    /* Try again button */
+    .btn-retry {
+      margin-top: 20px; width: 100%; padding: 13px;
+      border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; color: var(--gray-600);
+      background: white; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-retry:hover { border-color: var(--navy); color: var(--navy); }
+
+    /* ── BEST PRACTICES ── */
+    .section-title {
+      font-size: 22px; font-weight: 800; color: var(--navy);
+      margin-bottom: 6px; letter-spacing: -0.3px;
+    }
+    .section-sub { font-size: 15px; color: var(--gray-600); margin-bottom: 20px; }
+    .tips-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .tip-card {
+      background: white; border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); border-top: 3px solid var(--emerald);
+    }
+    .tip-card-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+    .tip-card h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .tip-card p { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+    @media (max-width: 500px) {
+      .ap-tag { width: 70px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">💰 Hands-on Lab</div>
+  <h1>AI untuk Keuangan Pribadi</h1>
+  <p>Tulis promptmu sendiri dulu, lalu bandingkan dengan versi terbaik dan lihat contoh hasilnya.</p>
+</header>
+
+<main>
+
+  <div class="sim-container">
+    <div class="sim-header">
+      <div class="sim-avatar">🤖</div>
+      <div>
+        <h2>Finance AI Simulator</h2>
+        <p>Coba buat prompt sendiri → lihat kunci → bandingkan hasilnya</p>
+      </div>
+    </div>
+    <div class="sim-body">
+
+      <!-- STEP 1: PILIH SKENARIO -->
+      <div class="step-label">Langkah 1 — Pilih skenario</div>
+      <div class="scenario-grid" id="scenario-grid"></div>
+
+      <!-- STEP 2: TULIS PROMPT -->
+      <div id="challenge-panel">
+        <div class="challenge-box">
+          <div class="challenge-title">🎯 Tantangan kamu</div>
+          <p id="challenge-text"></p>
+        </div>
+
+        <div class="step-label">Langkah 2 — Tulis promptmu sendiri</div>
+        <div style="margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--gray-600);">Gunakan elemen CROFC sebagai panduan:</span>
+          <div class="crofc-reminder">
+            <span class="crofc-chip c">C Context</span>
+            <span class="crofc-chip r">R Role</span>
+            <span class="crofc-chip o">O Objective</span>
+            <span class="crofc-chip f">F Format</span>
+            <span class="crofc-chip k">K Constraints</span>
+          </div>
+        </div>
+        <textarea class="prompt-textarea" id="user-prompt" placeholder="Tulis promptmu di sini...
+
+Contoh mulai: 'Saya adalah... Bertindak sebagai... Tolong bantu saya... Format: ...'"></textarea>
+        <div class="prompt-char-hint">Tidak perlu sempurna — tulis dulu, kunci akan ditampilkan setelah submit.</div>
+        <button class="btn-submit" id="btn-submit" onclick="submitPrompt()">Lihat Kunci & Contoh Output →</button>
+
+        <!-- STEP 3: HASIL -->
+        <div id="result-panel">
+
+          <div class="result-divider"></div>
+
+          <!-- Prompt user -->
+          <div class="step-label">Prompt yang kamu tulis</div>
+          <div class="user-prompt-recap">
+            <div class="user-prompt-text" id="user-prompt-display"></div>
+            <div class="self-check" id="self-check-row"></div>
+          </div>
+
+          <div class="result-divider"></div>
+
+          <!-- Kunci -->
+          <div class="kunci-header">
+            <span class="kunci-badge">✨ Kunci</span>
+            <span class="kunci-title">Versi Prompt Terbaik</span>
+          </div>
+          <div class="annotated-prompt" id="annotated-prompt"></div>
+
+          <div class="result-divider"></div>
+
+          <!-- Output AI -->
+          <div class="output-header">
+            <div class="output-avatar">🤖</div>
+            <div>
+              <div class="output-name">Contoh Output AI</div>
+              <div class="output-sub">Inilah yang akan kamu dapatkan dengan prompt di atas</div>
+            </div>
+          </div>
+          <div class="output-body" id="output-body"></div>
+          <div class="pro-tip" id="pro-tip"></div>
+
+          <button class="btn-retry" onclick="resetScenario()">↩ Coba Skenario Lain</button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BEST PRACTICES -->
+  <h2 class="section-title">Best Practices</h2>
+  <p class="section-sub">Tips agar AI benar-benar berguna untuk keuangan pribadimu</p>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <span class="tip-card-icon">🎯</span>
+      <h4>Spesifik dengan Angka</h4>
+      <p>Jangan bilang "gaji kecil" — sebutkan nominalnya. "Penghasilan Rp6 juta/bulan" menghasilkan saran yang jauh lebih relevan dan actionable.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-card-icon">🇮🇩</span>
+      <h4>Sebutkan Konteks Indonesia</h4>
+      <p>Minta AI mempertimbangkan kondisi lokal: inflasi Indonesia, instrumen yang tersedia (reksa dana, deposito, SBN), dan regulasi OJK.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-card-icon">🔒</span>
+      <h4>Jangan Masukkan Data Sensitif</h4>
+      <p>Pakai angka estimasi, bukan rekening asli, nomor KTP, atau detail akun. AI tidak butuh data asli untuk memberi saran yang berguna.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-card-icon">👨‍⚕️</span>
+      <h4>AI Bukan Financial Advisor</h4>
+      <p>Output AI adalah starting point untuk riset dan diskusi. Untuk keputusan investasi besar, tetap konsultasi dengan financial planner berlisensi.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-card-icon">🔄</span>
+      <h4>Iterasi Sesuai Situasimu</h4>
+      <p>Edit prompt sesuai kondisi nyatamu. Semakin personal dan spesifik, semakin relevan sarannya. Jangan takut untuk revisi berkali-kali.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-card-icon">✅</span>
+      <h4>Verifikasi Sebelum Action</h4>
+      <p>Selalu cek angka, suku bunga, dan regulasi dari sumber resmi (OJK, bank, platform investasi) sebelum mengambil keputusan keuangan.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const scenarios = [
+  {
+    id: 'budget', icon: '📋', title: 'Anggaran Bulanan', desc: 'Rencanakan pengeluaran',
+    challenge: 'Kamu punya gaji Rp7 juta/bulan, kos Rp1,5 juta, transportasi Rp500 ribu, dan ingin menabung minimal 20%. Buat prompt untuk meminta AI membantumu membuat anggaran bulanan yang realistis.',
+    crofc: {
+      c: 'Saya karyawan swasta berusia 27 tahun di Jakarta, gaji bersih Rp7 juta/bulan. Pengeluaran tetap: kos Rp1,5 juta dan transportasi Rp500 ribu per bulan.',
+      r: 'Bertindak sebagai financial planner yang memahami kondisi ekonomi Indonesia.',
+      o: 'Bantu saya membuat anggaran bulanan yang realistis dengan target menabung minimal 20% dari gaji.',
+      f: 'Sajikan dalam format tabel dengan kolom kategori, jumlah (Rupiah), dan persentase. Tambahkan 3 tips efisiensi di bawah tabel.',
+      k: 'Gunakan bahasa Indonesia yang mudah dipahami, tidak perlu jargon keuangan yang rumit.'
+    },
+    response: `<strong>Rencana Anggaran Bulanan — Rp7.000.000</strong><br><br>
+<strong>📌 Target Tabungan: Rp1.400.000 (20%)</strong><br><br>
+<table><tr><th>Kategori</th><th>Jumlah</th><th>%</th></tr>
+<tr><td>🏠 Kos</td><td>Rp1.500.000</td><td>21%</td></tr>
+<tr><td>🍽️ Makan & Minum</td><td>Rp1.400.000</td><td>20%</td></tr>
+<tr><td>🚌 Transportasi</td><td>Rp500.000</td><td>7%</td></tr>
+<tr><td>📱 Komunikasi & Internet</td><td>Rp200.000</td><td>3%</td></tr>
+<tr><td>🎉 Hiburan & Sosial</td><td>Rp700.000</td><td>10%</td></tr>
+<tr><td>🛒 Kebutuhan Pribadi</td><td>Rp400.000</td><td>6%</td></tr>
+<tr><td>🚨 Dana Darurat</td><td>Rp500.000</td><td>7%</td></tr>
+<tr><td>💰 Tabungan/Investasi</td><td><strong>Rp1.400.000</strong></td><td><strong>20%</strong></td></tr>
+<tr><td>⚡ Cadangan fleksibel</td><td>Rp400.000</td><td>6%</td></tr></table><br>
+<strong>💡 3 Tips Efisiensi:</strong><ul>
+<li>Makan: masak 3–4x seminggu bisa hemat Rp400–600 ribu/bulan</li>
+<li>Transportasi: gabungkan perjalanan, manfaatkan promo ojol/KRL</li>
+<li>Hiburan: prioritaskan aktivitas gratis 2 minggu pertama bulan</li></ul>`,
+    tip: '📌 Perhatikan: prompt di atas menyebut angka spesifik (Rp7 juta, Rp1,5 juta, 20%) + meminta format tabel + memberi batasan bahasa. Tiga hal itu yang membuat AI bisa menjawab dengan presisi, bukan jawaban umum.'
+  },
+  {
+    id: 'savings', icon: '🎯', title: 'Rencana Menabung', desc: 'Capai tujuan keuangan',
+    challenge: 'Kamu berusia 25 tahun, gaji Rp8 juta/bulan, bisa menabung Rp1,5 juta/bulan, dan ingin mengumpulkan DP rumah Rp150 juta dalam 5 tahun. Buat prompt agar AI membantumu membuat rencana yang realistis.',
+    crofc: {
+      c: 'Saya berusia 25 tahun, gaji Rp8 juta/bulan, mampu menyisihkan Rp1,5 juta per bulan untuk tujuan ini. Saya berdomisili di Indonesia.',
+      r: 'Bertindak sebagai financial planner berpengalaman yang memahami instrumen investasi di Indonesia.',
+      o: 'Bantu saya membuat rencana menabung dan berinvestasi untuk mengumpulkan DP rumah sebesar Rp150 juta dalam 5 tahun.',
+      f: 'Tampilkan: (1) strategi alokasi Rp1,5 juta ke berbagai instrumen, (2) proyeksi total di akhir 5 tahun, (3) tips percepatan. Gunakan angka konkret.',
+      k: 'Hanya rekomendasikan instrumen yang tersedia dan legal di Indonesia. Bahasa Indonesia, mudah dipahami pemula.'
+    },
+    response: `<strong>📍 Rencana DP Rumah Rp150 Juta dalam 5 Tahun</strong><br><br>
+<strong>Alokasi Rp1.500.000/bulan:</strong><br><br>
+<table><tr><th>Instrumen</th><th>Alokasi</th><th>Return Est.</th><th>Platform</th></tr>
+<tr><td>Reksa Dana Pasar Uang</td><td>Rp500.000</td><td>5–6%/th</td><td>Bibit, Bareksa</td></tr>
+<tr><td>Reksa Dana Pend. Tetap</td><td>Rp700.000</td><td>7–9%/th</td><td>Bibit, IPOT</td></tr>
+<tr><td>Tabungan darurat</td><td>Rp300.000</td><td>3–4%/th</td><td>Rekening terpisah</td></tr></table><br>
+<strong>📈 Proyeksi akhir 5 tahun dengan return rata-rata 7%:</strong><br>
+Rp1.500.000 × 60 bulan + bunga kompound ≈ <strong>Rp107–115 juta</strong><br>
+Masih kurang ±Rp35–43 juta dari target Rp150 juta.<br><br>
+<strong>💡 Strategi Percepatan:</strong><ul>
+<li>Naikkan tabungan Rp300–500rb/bulan mulai tahun ke-2 (seiring kenaikan gaji)</li>
+<li>Investasikan bonus tahunan secara lump-sum ke reksa dana pendapatan tetap</li>
+<li>Pertimbangkan cicilan DP 10–20% — banyak developer & bank menerima skema ini</li></ul>`,
+    tip: '📌 Prompt ini bekerja karena ada tujuan spesifik (Rp150 juta, 5 tahun) + minta proyeksi angka + batasi ke instrumen legal Indonesia. Tanpa itu, AI hanya memberi saran generik tanpa bisa menghitung apakah targetmu realistis.'
+  },
+  {
+    id: 'expense', icon: '📊', title: 'Analisis Pengeluaran', desc: 'Temukan bocor anggaran',
+    challenge: 'Bulan ini kamu melebihi budget: makan Rp2,1 juta (budget Rp1,5 juta), transportasi Rp800 ribu (budget Rp500 ribu), dan belanja online Rp1,2 juta tanpa anggaran. Total melebihi gaji Rp7 juta. Buat prompt agar AI menganalisis dan memberi solusi konkret.',
+    crofc: {
+      c: 'Bulan ini pengeluaran saya: makan Rp2,1 juta (budget Rp1,5 juta), transportasi Rp800 ribu (budget Rp500 ribu), belanja online Rp1,2 juta (tidak dianggarkan), hiburan Rp900 ribu (budget Rp700 ribu). Total melebihi gaji Rp7 juta.',
+      r: 'Bertindak sebagai financial coach yang fokus pada solusi, bukan menghakimi.',
+      o: 'Analisis kebocoran anggaran saya dan berikan action plan yang bisa langsung diterapkan bulan depan.',
+      f: 'Format: (1) diagnosa singkat kebocoran utama, (2) 5 strategi prioritas dengan langkah konkret, (3) target realistis bulan depan.',
+      k: 'Fokus pada solusi yang praktis dan bisa langsung dilakukan, bukan teori. Bahasa Indonesia.'
+    },
+    response: `<strong>🔍 Diagnosa Kebocoran Anggaran</strong><br><br>
+<strong>Overspending total: ~Rp2.100.000 di atas budget</strong><br>
+Penyebab terbesar: belanja online tidak dianggarkan (Rp1,2 juta) + makan over Rp600 ribu.<br><br>
+<strong>🎯 5 Strategi — Prioritas Tertinggi Dulu:</strong><br><br>
+<strong>1. Segera — Matikan notifikasi belanja online (hari ini)</strong><br>
+Logout atau hapus sementara Shopee/Tokopedia. Impulse buying terjadi dalam 3 detik — hilangkan aksesnya.<br><br>
+<strong>2. Aturan 48 jam untuk pembelian di atas Rp200 ribu</strong><br>
+Simpan ke wishlist, tunggu 2 hari. 70% keinginan beli hilang dengan sendirinya.<br><br>
+<strong>3. Bawa makan siang 3x seminggu</strong><br>
+Hemat ±Rp15 ribu/hari × 12 hari = Rp180 ribu/bulan, atau Rp2,1 juta setahun.<br><br>
+<strong>4. Ganti 1 perjalanan ojol per hari dengan transportasi publik</strong><br>
+Cek rute KRL/TransJakarta dari/ke tempat rutinmu.<br><br>
+<strong>5. Buat "amplop digital" per kategori</strong><br>
+Buka rekening/dompet digital terpisah per kategori. Habis = berhenti.<br><br>
+<strong>Target Bulan Depan:</strong><br>
+Makan → Rp1,7 juta | Belanja online → Rp500 ribu | Penghematan target: Rp1,5 juta`,
+    tip: '📌 Kunci prompt ini: data pengeluaran nyata dengan angka, minta AI jadi "coach" bukan "penghakimi", dan format output yang spesifik (diagnosa + action plan + target). Hasilnya jadi actionable, bukan sekadar nasihat umum.'
+  },
+  {
+    id: 'invest', icon: '📈', title: 'Mulai Investasi', desc: 'Pilih instrumen yang tepat',
+    challenge: 'Kamu 24 tahun, belum pernah investasi, punya dana Rp5 juta, gaji Rp6,5 juta/bulan. Ingin investasi jangka panjang 10+ tahun dengan toleransi risiko sedang. Buat prompt yang akan menghasilkan panduan investasi yang benar-benar berguna untuk pemula.',
+    crofc: {
+      c: 'Saya berusia 24 tahun, belum pernah investasi sebelumnya, punya dana awal Rp5 juta, penghasilan Rp6,5 juta/bulan, pekerjaan tetap. Tinggal di Indonesia.',
+      r: 'Bertindak sebagai financial educator yang menjelaskan investasi untuk pemula dengan bahasa sederhana.',
+      o: 'Buat panduan langkah demi langkah untuk memulai investasi dengan dana Rp5 juta, fokus jangka panjang 10+ tahun, toleransi risiko sedang.',
+      f: 'Tampilkan: (1) urutan prioritas dari mana mulai, (2) alokasi Rp5 juta ke instrumen apa, (3) platform terpercaya di Indonesia, (4) 3 hal yang JANGAN dilakukan pemula.',
+      k: 'Hanya rekomendasikan instrumen yang tersedia di Indonesia dan terdaftar OJK. Hindari jargon — jelaskan seperti kepada orang yang baru pertama kali.'
+    },
+    response: `<strong>🚀 Panduan Mulai Investasi — Rp5 Juta untuk Pemula</strong><br><br>
+<strong>Urutan Prioritas (jangan skip langkah 1!):</strong><br><br>
+<strong>1. Dana Darurat — Rp2.000.000 → Rekening tabungan terpisah</strong><br>
+Ini bukan investasi, ini "asuransi". Target akhir: 3–6× pengeluaran bulanan. Kalau darurat, ini yang kamu ambil — bukan investasimu.<br><br>
+<strong>2. Reksa Dana Pasar Uang — Rp1.500.000</strong><br>
+Risiko: sangat rendah | Return: 4–6%/tahun | Bisa cair kapan saja<br>
+Mulai di: Bibit (paling ramah pemula), Bareksa, atau IPOT<br><br>
+<strong>3. Reksa Dana Indeks — Rp1.500.000</strong><br>
+Risiko: menengah | Return historis 10 tahun: 8–12%/tahun<br>
+Pilih yang tracking IDX30 atau LQ45. Set auto-invest bulanan Rp300–500 ribu.<br><br>
+<strong>❌ 3 Hal Yang JANGAN Dilakukan:</strong><ul>
+<li><strong>Beli saham individual dulu</strong> — tanpa pengalaman ini seperti berjudi. Reksa dana dulu.</li>
+<li><strong>Investasi uang yang kamu butuh dalam 6 bulan</strong> — pasar bisa turun, kamu tidak mau jual rugi.</li>
+<li><strong>Ikuti "tips" saham dari Telegram/TikTok</strong> — banyak skema pump-and-dump yang mengincar pemula.</li></ul>`,
+    tip: '📌 Tanpa batasan "hanya instrumen OJK Indonesia" dan "jelaskan untuk orang yang baru pertama kali", AI mungkin akan merekomendasikan instrumen asing atau penjelasan penuh jargon yang justru membingungkan.'
+  },
+  {
+    id: 'debt', icon: '💳', title: 'Kelola Utang', desc: 'Strategi lunasi lebih cepat',
+    challenge: 'Kamu punya kartu kredit outstanding Rp8 juta (bunga 2,5%/bulan), cicilan motor Rp25 juta (Rp800 ribu/bulan), dan paylater Rp1,5 juta jatuh tempo 2 bulan. Gaji Rp9 juta, bisa pakai Rp3 juta untuk bayar utang. Buat prompt untuk mendapat strategi pelunasan terbaik.',
+    crofc: {
+      c: 'Saya memiliki tiga utang: (1) kartu kredit outstanding Rp8 juta, bunga 2,5%/bulan, cicilan minimum Rp400 ribu; (2) cicilan kendaraan sisa Rp25 juta, Rp800 ribu/bulan, bunga 12%/tahun; (3) paylater Rp1,5 juta, jatuh tempo 2 bulan. Gaji Rp9 juta/bulan, bisa alokasikan maksimal Rp3 juta untuk bayar utang.',
+      r: 'Bertindak sebagai debt counselor yang objektif dan fokus pada solusi finansial terbaik.',
+      o: 'Tentukan urutan prioritas pelunasan yang paling menguntungkan secara matematika dan berikan timeline realistis bebas utang.',
+      f: 'Tampilkan: (1) tabel prioritas utang dengan alasan, (2) alokasi Rp3 juta per bulan ke masing-masing, (3) estimasi bulan bebas tiap utang.',
+      k: 'Sertakan perhitungan total bunga yang bisa dihemat. Bahasa Indonesia, konkret dengan angka.'
+    },
+    response: `<strong>💳 Strategi Pelunasan — Debt Avalanche Method</strong><br><br>
+<table><tr><th>Utang</th><th>Outstanding</th><th>Bunga efektif</th><th>Prioritas</th></tr>
+<tr style="background:#fef2f2"><td>Kartu Kredit</td><td>Rp8 juta</td><td><strong>30%/tahun</strong></td><td style="color:#ef4444;font-weight:bold">🔴 #1</td></tr>
+<tr><td>Paylater</td><td>Rp1,5 juta</td><td>Jatuh tempo</td><td style="color:#f59e0b;font-weight:bold">🟡 #2</td></tr>
+<tr><td>Kendaraan</td><td>Rp25 juta</td><td>12%/tahun</td><td style="color:#10b981;font-weight:bold">🟢 #3</td></tr></table><br>
+<strong>Alokasi Rp3.000.000/bulan:</strong><br>
+• Kartu kredit: Rp1.700.000 (agresif, di atas minimum)<br>
+• Paylater: lunasi penuh Rp1.500.000 di bulan 1–2<br>
+• Kendaraan: Rp800.000 (cicilan tetap)<br><br>
+<strong>Timeline Perkiraan:</strong><br>
+• Paylater → lunas bulan ke-2 ✅<br>
+• Kartu kredit → lunas sekitar bulan ke-5 ✅<br>
+• Setelah KK lunas: alihkan Rp1.700.000 → percepat kendaraan<br>
+• Kendaraan lunas lebih cepat ~8–10 bulan dari jadwal asal<br><br>
+<strong>💰 Bunga yang Bisa Dihemat:</strong><br>
+Dengan strategi ini vs bayar minimum KK saja, kamu hemat sekitar <strong>Rp3–4 juta bunga</strong> kartu kredit.`,
+    tip: '📌 Prompt ini meminta "perhitungan total bunga yang bisa dihemat" — detail kecil ini yang membuat output AI jauh lebih bermakna. Tanpa itu, AI hanya memberi urutan tanpa menunjukkan MENGAPA secara finansial.'
+  },
+  {
+    id: 'goal', icon: '🌟', title: 'Goal Setting 1 Tahun', desc: 'Roadmap keuangan',
+    challenge: 'Kamu 28 tahun, gaji Rp10 juta, punya tabungan Rp15 juta, belum investasi, belum punya dana darurat cukup. Target 12 bulan: dana darurat 6 bulan, mulai investasi rutin, dan tabung Rp15 juta untuk liburan ke Jepang. Buat prompt untuk roadmap yang detail.',
+    crofc: {
+      c: 'Saya berusia 28 tahun, karyawan tetap, gaji bersih Rp10 juta/bulan. Tabungan saat ini Rp15 juta. Belum punya investasi dan dana darurat masih kurang dari ideal.',
+      r: 'Bertindak sebagai certified financial planner yang membuat rencana keuangan personal.',
+      o: 'Buat roadmap keuangan 12 bulan untuk mencapai tiga tujuan: (1) dana darurat 6 bulan pengeluaran, (2) mulai investasi rutin, (3) tabungan liburan Jepang Rp15 juta.',
+      f: 'Tampilkan: tabel alokasi gaji bulanan per kategori, dan milestone per kuartal (Q1–Q4) dengan angka konkret yang bisa ditrack.',
+      k: 'Rencana harus realistis dan achievable, bukan ideal di atas kertas. Sertakan kapan tiap tujuan tercapai. Bahasa Indonesia.'
+    },
+    response: `<strong>🗺️ Financial Roadmap 12 Bulan — Rp10 Juta/Bulan</strong><br><br>
+<strong>Alokasi Bulanan:</strong><br>
+<table><tr><th>Kategori</th><th>Jumlah</th><th>Keterangan</th></tr>
+<tr><td>Biaya hidup</td><td>Rp5.000.000</td><td>50% take-home pay</td></tr>
+<tr><td>Dana darurat</td><td>Rp2.000.000</td><td>Bulan 1–7 saja</td></tr>
+<tr><td>Tabungan Jepang</td><td>Rp1.250.000</td><td>Selama 12 bulan</td></tr>
+<tr><td>Investasi reksa dana</td><td>Rp1.000.000</td><td>Mulai bulan 1, auto-invest</td></tr>
+<tr><td>Cadangan personal</td><td>Rp750.000</td><td>Buffer fleksibel</td></tr></table><br>
+<strong>📅 Milestone Kuartalan:</strong><br><br>
+<strong>Q1 (Bulan 1–3)</strong><br>
+✅ Setup rekening terpisah dana darurat<br>
+✅ Aktifkan auto-invest reksa dana<br>
+✅ Dana darurat: Rp15 juta (existing) + Rp6 juta = <strong>Rp21 juta</strong><br>
+✅ Tabungan Jepang: Rp3,75 juta<br><br>
+<strong>Q2 (Bulan 4–6)</strong><br>
+✅ Dana darurat: <strong>Rp27 juta</strong> — mendekati target (6 bln × Rp5 juta = Rp30 juta)<br>
+✅ Tabungan Jepang: Rp7,5 juta<br>
+✅ Investasi: ±Rp6 juta<br><br>
+<strong>Q3 (Bulan 7)</strong><br>
+✅ Dana darurat <strong>Rp30 juta — TERCAPAI! 🎉</strong><br>
+Mulai bulan 8: Rp2 juta/bulan dialihkan ke investasi<br><br>
+<strong>Q4 (Bulan 10–12)</strong><br>
+✅ Tabungan Jepang: <strong>Rp15 juta — SIAP! ✈️</strong><br>
+✅ Total investasi akhir tahun: ±Rp20 juta`,
+    tip: '📌 Meminta milestone per kuartal dengan angka konkret adalah kunci — AI jadi bisa "menghitung mundur" dari target dan menunjukkan kapan tepatnya tiap tujuan tercapai, bukan sekadar saran menabung yang abstrak.'
+  }
+];
+
+let active = null;
+
+function initScenarios() {
+  const grid = document.getElementById('scenario-grid');
+  scenarios.forEach(sc => {
+    const card = document.createElement('div');
+    card.className = 'sc-card';
+    card.id = `sc-${sc.id}`;
+    card.innerHTML = `<span class="sc-icon">${sc.icon}</span><div class="sc-title">${sc.title}</div><div class="sc-desc">${sc.desc}</div>`;
+    card.onclick = () => selectScenario(sc.id);
+    grid.appendChild(card);
+  });
+}
+
+function selectScenario(id) {
+  document.querySelectorAll('.sc-card').forEach(c => c.classList.remove('active'));
+  document.getElementById(`sc-${id}`).classList.add('active');
+  active = scenarios.find(s => s.id === id);
+  document.getElementById('challenge-text').textContent = active.challenge;
+  document.getElementById('challenge-panel').style.display = 'block';
+  document.getElementById('user-prompt').value = '';
+  document.getElementById('result-panel').className = 'result-panel';
+  document.getElementById('challenge-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function detectCROFC(text) {
+  const lower = text.toLowerCase();
+  return {
+    c: lower.length > 50 || /saya|usia|tahun|gaji|bulan|kerja|kondisi/.test(lower),
+    r: /bertindak|berperan|sebagai|ahli|konsultan|planner|advisor|coach/.test(lower),
+    o: /bantu|buat|beri|jelaskan|tolong|minta|ingin|butuh|rencanakan|analisis/.test(lower),
+    f: /format|tabel|list|poin|bullet|langkah|nomor|paragraf|ringkas|detail/.test(lower),
+    k: /jangan|tidak|hanya|maksimal|minimal|bahasa indonesia|singkat|tanpa|hindari/.test(lower)
+  };
+}
+
+function submitPrompt() {
+  const text = document.getElementById('user-prompt').value.trim();
+  if (!text) { alert('Tulis promptmu dulu ya!'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.textContent = 'Memproses...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    // Show user's prompt
+    document.getElementById('user-prompt-display').textContent = text;
+
+    // Self-check CROFC detection
+    const found = detectCROFC(text);
+    const labels = { c: 'Context', r: 'Role', o: 'Objective', f: 'Format', k: 'Constraints' };
+    const checkRow = document.getElementById('self-check-row');
+    checkRow.innerHTML = '<span style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;width:100%;display:block;margin-bottom:4px;">Elemen yang terdeteksi di promptmu:</span>';
+    Object.entries(found).forEach(([key, detected]) => {
+      const span = document.createElement('span');
+      span.className = 'sc-check-item ' + (detected ? 'found' : 'missing');
+      span.textContent = (detected ? '✓ ' : '✗ ') + labels[key];
+      checkRow.appendChild(span);
+    });
+
+    // Show annotated ideal prompt
+    const { c, r, o, f, k } = active.crofc;
+    const tagLabels = { c: 'Context', r: 'Role', o: 'Objective', f: 'Format', k: 'Constraints' };
+    const parts = [
+      { tag: 'c', label: tagLabels.c, text: c },
+      { tag: 'r', label: tagLabels.r, text: r },
+      { tag: 'o', label: tagLabels.o, text: o },
+      { tag: 'f', label: tagLabels.f, text: f },
+      { tag: 'k', label: tagLabels.k, text: k }
+    ];
+    const apDiv = document.getElementById('annotated-prompt');
+    apDiv.innerHTML = parts.map(p =>
+      `<div class="ap-line">
+        <div class="ap-tag ${p.tag}">${p.label}</div>
+        <div class="ap-content">${p.text}</div>
+      </div>`
+    ).join('');
+
+    // Show AI output
+    document.getElementById('output-body').innerHTML = active.response;
+    document.getElementById('pro-tip').innerHTML = active.tip;
+
+    // Show result panel
+    document.getElementById('result-panel').className = 'result-panel show';
+
+    btn.textContent = 'Lihat Kunci & Contoh Output →';
+    btn.disabled = false;
+
+    document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 700);
+}
+
+function resetScenario() {
+  document.querySelectorAll('.sc-card').forEach(c => c.classList.remove('active'));
+  active = null;
+  document.getElementById('challenge-panel').style.display = 'none';
+  document.getElementById('result-panel').className = 'result-panel';
+  document.getElementById('user-prompt').value = '';
+  document.getElementById('scenario-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+initScenarios();
+</script>
+</body>
+</html>
