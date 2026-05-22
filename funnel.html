@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funnel Flow — AI Lead Gen Strategist</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --purple: #7c3aed;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1d4ed8 100%);
+      padding: 40px 24px 48px;
+      text-align: center;
+    }
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.15); color: white;
+      padding: 6px 16px; border-radius: 100px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    header h1 {
+      font-size: clamp(22px, 4vw, 36px); font-weight: 900;
+      color: white; letter-spacing: -0.5px; margin-bottom: 10px;
+    }
+    header p { font-size: 15px; color: rgba(255,255,255,0.75); max-width: 520px; margin: 0 auto; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* ── SECTION TITLES ── */
+    .section-label {
+      font-size: 11px; font-weight: 800; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 22px; font-weight: 900; color: var(--navy);
+      margin-bottom: 4px; letter-spacing: -0.3px;
+    }
+    .section-sub { font-size: 14px; color: var(--gray-600); margin-bottom: 28px; }
+
+    /* ── FUNNEL STAGE ── */
+    .funnel-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+    .stage {
+      width: 100%; max-width: 720px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 0;
+      position: relative;
+    }
+
+    .stage-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 24px;
+    }
+    .stage-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .stage-meta { flex: 1; }
+    .stage-tag {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+      text-transform: uppercase; padding: 2px 10px; border-radius: 100px;
+      display: inline-block; margin-bottom: 4px;
+    }
+    .stage-title { font-size: 18px; font-weight: 800; color: white; }
+    .stage-subtitle { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 1px; }
+    .stage-price {
+      font-size: 22px; font-weight: 900; color: white;
+      text-align: right; flex-shrink: 0;
+    }
+    .stage-price span { font-size: 11px; color: rgba(255,255,255,0.65); display: block; font-weight: 500; }
+
+    .stage-body {
+      background: white; padding: 20px 24px 24px;
+    }
+
+    .stage-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .stage-grid { grid-template-columns: 1fr; } }
+
+    .mini-card {
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 12px 14px; border: 1px solid var(--gray-200);
+    }
+    .mini-card-label {
+      font-size: 10px; font-weight: 800; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+    }
+    .mini-card-text { font-size: 13px; color: var(--gray-700); line-height: 1.55; }
+    .mini-card-text strong { color: var(--navy); }
+
+    .promise-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; background: #f0fdf4;
+      border-radius: var(--radius-sm); border-left: 3px solid var(--emerald);
+      font-size: 13px; color: #065f46; line-height: 1.55;
+    }
+    .promise-row .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    .cta-strip {
+      margin-top: 14px; padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cta-strip .cta-text { font-size: 13px; font-weight: 700; }
+    .cta-strip .cta-arrow {
+      font-size: 13px; font-weight: 800;
+      padding: 7px 18px; border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    /* Stage colors */
+    .stage-tripwire .stage-header { background: linear-gradient(135deg, #0f766e, #0d9488); }
+    .stage-tripwire .stage-tag { background: rgba(255,255,255,0.2); color: white; }
+    .stage-tripwire .stage-icon { background: rgba(255,255,255,0.15); }
+    .stage-tripwire .cta-strip { background: #f0fdfa; border: 1px solid #99f6e4; }
+    .stage-tripwire .cta-strip .cta-text { color: #0f766e; }
+    .stage-tripwire .cta-strip .cta-arrow { background: #0f766e; color: white; }
+
+    .stage-main .stage-header { background: linear-gradient(135deg, var(--navy), var(--blue)); }
+    .stage-main .stage-tag { background: rgba(255,255,255,0.2); color: white; }
+    .stage-main .stage-icon { background: rgba(255,255,255,0.15); }
+    .stage-main .cta-strip { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .stage-main .cta-strip .cta-text { color: var(--navy); }
+    .stage-main .cta-strip .cta-arrow { background: var(--navy); color: white; }
+
+    .stage-profit .stage-header { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+    .stage-profit .stage-tag { background: rgba(255,255,255,0.2); color: white; }
+    .stage-profit .stage-icon { background: rgba(255,255,255,0.15); }
+    .stage-profit .cta-strip { background: #faf5ff; border: 1px solid #ddd6fe; }
+    .stage-profit .cta-strip .cta-text { color: #6d28d9; }
+    .stage-profit .cta-strip .cta-arrow { background: #6d28d9; color: white; }
+
+    /* ── ARROW CONNECTOR ── */
+    .arrow-connector {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0; padding: 4px 0; position: relative; z-index: 1;
+    }
+    .arrow-line { width: 3px; height: 22px; background: var(--gray-300); }
+    .arrow-head {
+      width: 0; height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid var(--gray-300);
+    }
+    .arrow-label {
+      background: white; border: 1px solid var(--gray-200);
+      padding: 4px 12px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; color: var(--gray-600);
+      margin: 2px 0; box-shadow: var(--shadow);
+    }
+
+    /* ── CONVERSION METRICS ── */
+    .metrics-row {
+      display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; justify-content: center;
+      max-width: 720px; margin-left: auto; margin-right: auto;
+    }
+    .metric-card {
+      flex: 1; min-width: 140px;
+      background: white; border-radius: var(--radius-sm);
+      padding: 16px; box-shadow: var(--shadow); text-align: center;
+      border-top: 3px solid var(--emerald);
+    }
+    .metric-value { font-size: 28px; font-weight: 900; color: var(--navy); }
+    .metric-label { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+
+    /* ── POSITIONING SHIFT ── */
+    .shift-section { margin-top: 56px; }
+    .shift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .shift-grid { grid-template-columns: 1fr; } }
+
+    .shift-card {
+      background: white; border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .shift-card.executor { border-top: 3px solid var(--red); }
+    .shift-card.strategist { border-top: 3px solid var(--emerald); }
+    .shift-card-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    }
+    .shift-card-icon { font-size: 24px; }
+    .shift-card-title { font-size: 16px; font-weight: 800; }
+    .shift-card.executor .shift-card-title { color: var(--red); }
+    .shift-card.strategist .shift-card-title { color: var(--emerald); }
+
+    .shift-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 9px 0; border-bottom: 1px solid var(--gray-100);
+    }
+    .shift-item:last-child { border-bottom: none; }
+    .shift-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px;
+    }
+    .executor .shift-dot { background: var(--red); }
+    .strategist .shift-dot { background: var(--emerald); }
+    .shift-item-text { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+    .shift-item-text strong { color: var(--navy); display: block; font-size: 12px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1px; }
+
+    /* ── JOURNEY MAP ── */
+    .journey-section { margin-top: 56px; }
+    .journey-timeline {
+      position: relative; max-width: 720px; margin: 0 auto;
+    }
+    .journey-timeline::before {
+      content: ''; position: absolute; left: 28px; top: 0; bottom: 0;
+      width: 2px; background: var(--gray-200); z-index: 0;
+    }
+    .journey-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      margin-bottom: 20px; position: relative; z-index: 1;
+    }
+    .journey-dot {
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0; border: 3px solid white;
+      box-shadow: var(--shadow);
+    }
+    .journey-content {
+      background: white; border-radius: var(--radius-sm);
+      padding: 14px 16px; flex: 1;
+      box-shadow: var(--shadow); border: 1px solid var(--gray-200);
+    }
+    .journey-day {
+      font-size: 10px; font-weight: 800; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+    }
+    .journey-title { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .journey-desc { font-size: 13px; color: var(--gray-600); line-height: 1.55; }
+    .journey-tag {
+      display: inline-block; margin-top: 6px;
+      padding: 2px 10px; border-radius: 100px;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .j-teal { background: #0f766e; }
+    .j-blue { background: var(--blue); }
+    .j-purple { background: var(--purple); }
+    .j-amber { background: var(--amber); }
+    .j-navy { background: var(--navy); }
+
+    .tag-teal { background: #ccfbf1; color: #0f766e; }
+    .tag-blue { background: #dbeafe; color: #1d4ed8; }
+    .tag-purple { background: #ede9fe; color: #6d28d9; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+
+    /* ── REVENUE CALC ── */
+    .revenue-section { margin-top: 56px; }
+    .revenue-card {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+      max-width: 720px; margin: 0 auto;
+    }
+    .revenue-header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      padding: 18px 24px; color: white;
+    }
+    .revenue-header h3 { font-size: 17px; font-weight: 800; }
+    .revenue-header p { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+    .revenue-body { padding: 20px 24px; }
+    .revenue-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+      gap: 12px; flex-wrap: wrap;
+    }
+    .revenue-row:last-of-type { border-bottom: none; }
+    .revenue-row-left { flex: 1; }
+    .revenue-row-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .revenue-row-detail { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+    .revenue-row-amount { font-size: 18px; font-weight: 900; color: var(--navy); white-space: nowrap; }
+    .revenue-total {
+      margin-top: 16px; padding: 16px; background: #eff6ff;
+      border-radius: var(--radius-sm); text-align: center;
+    }
+    .revenue-total-label { font-size: 12px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; }
+    .revenue-total-value { font-size: 34px; font-weight: 900; color: var(--navy); letter-spacing: -1px; }
+    .revenue-total-note { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🚀 Business Funnel</div>
+  <h1>AI Lead Gen Strategist — Funnel Flow</h1>
+  <p>Dari Webinar Tripwire → Main Offer → Profit Maximizer. Posisi kamu: Strategist, bukan Executor.</p>
+</header>
+
+<main>
+
+  <!-- ══ FUNNEL STAGES ══ -->
+  <div class="section-label">Funnel Architecture</div>
+  <div class="section-title">3-Stage Value Ladder</div>
+  <p class="section-sub">Setiap stage menyaring, membangun kepercayaan, dan menaikkan nilai transaksi secara natural.</p>
+
+  <div class="funnel-wrap">
+
+    <!-- STAGE 1: TRIPWIRE -->
+    <div class="stage stage-tripwire">
+      <div class="stage-header">
+        <div class="stage-icon">🎯</div>
+        <div class="stage-meta">
+          <div class="stage-tag">Stage 1 — Tripwire</div>
+          <div class="stage-title">Webinar: Sistem AI Lead Gen B2B</div>
+          <div class="stage-subtitle">Live 90 menit + replay 7 hari</div>
+        </div>
+        <div class="stage-price">Rp197K<span>per orang</span></div>
+      </div>
+      <div class="stage-body">
+        <div class="stage-grid">
+          <div class="mini-card">
+            <div class="mini-card-label">🎯 Judul yang Jual</div>
+            <div class="mini-card-text"><strong>"Cara Dapat 10 Lead B2B Qualified per Minggu Pakai AI"</strong> — tanpa cold call, tanpa ads mahal</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">⚡ Quick Win Peserta</div>
+            <div class="mini-card-text">Peserta pulang dengan <strong>1 prompt AI siap pakai</strong> yang bisa langsung generate lead hari itu</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">🔗 Jembatan ke Main Offer</div>
+            <div class="mini-card-text">Di menit ke-75: <em>"Ini cuma 1 dari 12 sistem yang kamu butuhkan. Mau yang lengkap?"</em></div>
+          </div>
+        </div>
+        <div class="promise-row">
+          <span class="icon">💡</span>
+          <div><strong>Fungsi utama tripwire:</strong> filter orang serius, cover biaya ads, dan bangun kepercayaan dalam 90 menit. Harga Rp197K bukan untuk profit — tapi untuk <em>kualifikasi</em>.</div>
+        </div>
+        <div class="cta-strip">
+          <div class="cta-text">Target: 100–300 peserta per run → 20–40% upgrade ke main offer</div>
+          <div class="cta-arrow">→ Lanjut ke Main Offer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-connector">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">20–30% konversi dari webinar</div>
+      <div class="arrow-line"></div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- STAGE 2: MAIN OFFER -->
+    <div class="stage stage-main">
+      <div class="stage-header">
+        <div class="stage-icon">🤖</div>
+        <div class="stage-meta">
+          <div class="stage-tag">Stage 2 — Main Offer</div>
+          <div class="stage-title">AI Lead Gen System — Done-With-You</div>
+          <div class="stage-subtitle">6 minggu program + templates + komunitas private</div>
+        </div>
+        <div class="stage-price">Rp3,5–5JT<span>per klien</span></div>
+      </div>
+      <div class="stage-body">
+        <div class="stage-grid">
+          <div class="mini-card">
+            <div class="mini-card-label">📦 Deliverable</div>
+            <div class="mini-card-text">Klien keluar dengan <strong>sistem lead gen yang jalan</strong>: AI workflow, template outreach, tracker leads — semua disetup bersama kamu</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">🧑‍💼 Posisi Kamu</div>
+            <div class="mini-card-text"><strong>Strategist + Sistem Arsitek</strong> — kamu yang rancang, mereka yang eksekusi dengan panduan mingguan via Zoom</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">🔗 Jembatan ke Workshop</div>
+            <div class="mini-card-text">Di minggu ke-5: <em>"Tim kamu perlu tahu sistem ini juga. Mau saya datang langsung?"</em></div>
+          </div>
+        </div>
+        <div class="promise-row">
+          <span class="icon">🔑</span>
+          <div><strong>Kenapa done-with-you, bukan done-for-you?</strong> Kamu jual <em>transfer knowledge + sistem</em>, bukan jam kerjamu. Ini yang bikin kamu Strategist — klien belajar mandiri, kamu tidak terjebak jadi vendor.</div>
+        </div>
+        <div class="cta-strip">
+          <div class="cta-text">Target: 10–20 klien/bulan → revenue Rp35–100JT</div>
+          <div class="cta-arrow">→ Upgrade ke B2B Workshop</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-connector">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">30–40% klien main offer mau workshop tim</div>
+      <div class="arrow-line"></div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- STAGE 3: PROFIT MAXIMIZER -->
+    <div class="stage stage-profit">
+      <div class="stage-header">
+        <div class="stage-icon">🏆</div>
+        <div class="stage-meta">
+          <div class="stage-tag">Stage 3 — Profit Maximizer</div>
+          <div class="stage-title">B2B AI Workshop — In-House Tim</div>
+          <div class="stage-subtitle">Full day (6–8 jam) untuk tim sales/marketing perusahaan</div>
+        </div>
+        <div class="stage-price">Rp8–15JT<span>per sesi/tim</span></div>
+      </div>
+      <div class="stage-body">
+        <div class="stage-grid">
+          <div class="mini-card">
+            <div class="mini-card-label">🎓 Format</div>
+            <div class="mini-card-text"><strong>Onsite atau online</strong> — 1 hari intensif untuk tim 5–20 orang. Langsung praktek dengan data lead nyata perusahaan mereka</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">🧑‍💼 Posisi Kamu</div>
+            <div class="mini-card-text"><strong>Expert Trainer/Consultant</strong> — perusahaan bayar kamu untuk <em>transform cara kerja tim mereka</em>, bukan cuma beli produk</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">💎 Upsell Natural</div>
+            <div class="mini-card-text">Setelah workshop: <em>"Mau saya bantu audit implementasinya 30 hari ke depan?"</em> → retainer bulanan Rp3–5JT</div>
+          </div>
+        </div>
+        <div class="promise-row">
+          <span class="icon">🚀</span>
+          <div><strong>Ini profit maximizer terbaik:</strong> 1 deal workshop = revenue setara 2–4 main offer, waktu delivery hanya 1 hari. Klien datang sudah warm karena sudah kenal sistemmu dari main offer.</div>
+        </div>
+        <div class="cta-strip">
+          <div class="cta-text">Target: 2–4 workshop/bulan → revenue Rp16–60JT tambahan</div>
+          <div class="cta-arrow">→ + Retainer Opsional</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ CONVERSION METRICS ══ -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-value">Rp197K</div>
+      <div class="metric-label">Entry: Webinar Tripwire</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">20–30%</div>
+      <div class="metric-label">Konversi ke Main Offer</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">30–40%</div>
+      <div class="metric-label">Upgrade ke Workshop</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">76×</div>
+      <div class="metric-label">Value Multiplier (trip→workshop)</div>
+    </div>
+  </div>
+
+  <!-- ══ CUSTOMER JOURNEY ══ -->
+  <div class="journey-section">
+    <div class="section-label">Customer Journey</div>
+    <div class="section-title">Dari Orang Asing → Klien Loyal</div>
+    <p class="section-sub">Bagaimana buyer merasakan perjalanannya — dan di mana kamu harus hadir.</p>
+
+    <div class="journey-timeline">
+
+      <div class="journey-item">
+        <div class="journey-dot j-teal">📢</div>
+        <div class="journey-content">
+          <div class="journey-day">Hari 1 — Awareness</div>
+          <div class="journey-title">Menemukan Webinarmu</div>
+          <div class="journey-desc">Lewat LinkedIn post, IG Reels, atau rekomen teman. Hook: <em>"Kamu masih generate lead secara manual di 2025?"</em></div>
+          <span class="journey-tag tag-teal">Traffic: Organic + Paid</span>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-dot j-teal">🎯</div>
+        <div class="journey-content">
+          <div class="journey-day">Hari 3–7 — Tripwire</div>
+          <div class="journey-title">Beli & Ikuti Webinar (Rp197K)</div>
+          <div class="journey-desc">Dapat 1 quick win. Lihat demo AI lead gen live. Di akhir: tahu bahwa mereka butuh sistem lengkap, bukan cuma 1 prompt.</div>
+          <span class="journey-tag tag-teal">Trust terbentuk</span>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-dot j-blue">🤖</div>
+        <div class="journey-content">
+          <div class="journey-day">Minggu 1–6 — Main Offer</div>
+          <div class="journey-title">Join AI Lead Gen System (Rp3,5–5JT)</div>
+          <div class="journey-desc">Setup sistem bersama kamu. Minggu 1 sudah ada lead masuk pertama. Di minggu ke-5: hasil kelihatan, mulai mikir timnya.</div>
+          <span class="journey-tag tag-blue">Hasil nyata, kepercayaan tinggi</span>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-dot j-purple">🏆</div>
+        <div class="journey-content">
+          <div class="journey-day">Bulan 2–3 — Profit Maximizer</div>
+          <div class="journey-title">Book In-House Workshop untuk Tim (Rp8–15JT)</div>
+          <div class="journey-desc">Bawa kamu ke kantor/Zoom untuk melatih tim sales/marketing mereka. Decision maker perusahaan sudah kenal kamu dari fase sebelumnya — tidak perlu pitch dari nol.</div>
+          <span class="journey-tag tag-purple">High-ticket, low friction</span>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-dot j-amber">🔁</div>
+        <div class="journey-content">
+          <div class="journey-day">Bulan 3+ — Retainer</div>
+          <div class="journey-title">Audit & Retainer Bulanan (Rp3–5JT/bulan)</div>
+          <div class="journey-desc">Klien tidak mau sistem mereka mandeg. Kamu jadi <strong>trusted advisor</strong> — 2–4 jam/bulan untuk review, optimasi, dan update sistem AI mereka.</div>
+          <span class="journey-tag tag-amber">Recurring revenue</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ REVENUE PROJECTION ══ -->
+  <div class="revenue-section">
+    <div class="section-label">Proyeksi Revenue</div>
+    <div class="section-title">Simulasi 1 Bulan Penuh</div>
+    <p class="section-sub">Asumsi konservatif — 1 webinar run dengan 150 peserta.</p>
+
+    <div class="revenue-card">
+      <div class="revenue-header">
+        <h3>📊 Revenue Breakdown — Skenario Konservatif</h3>
+        <p>150 peserta webinar → konversi ke main offer → sebagian ke workshop</p>
+      </div>
+      <div class="revenue-body">
+
+        <div class="revenue-row">
+          <div class="revenue-row-left">
+            <div class="revenue-row-name">🎯 Webinar Tripwire</div>
+            <div class="revenue-row-detail">150 peserta × Rp197.000</div>
+          </div>
+          <div class="revenue-row-amount">Rp29,5JT</div>
+        </div>
+
+        <div class="revenue-row">
+          <div class="revenue-row-left">
+            <div class="revenue-row-name">🤖 AI Lead Gen System</div>
+            <div class="revenue-row-detail">30 klien (20%) × Rp4.000.000 avg</div>
+          </div>
+          <div class="revenue-row-amount">Rp120JT</div>
+        </div>
+
+        <div class="revenue-row">
+          <div class="revenue-row-left">
+            <div class="revenue-row-name">🏆 B2B Workshop</div>
+            <div class="revenue-row-detail">3 sesi × Rp10.000.000 avg</div>
+          </div>
+          <div class="revenue-row-amount">Rp30JT</div>
+        </div>
+
+        <div class="revenue-row">
+          <div class="revenue-row-left">
+            <div class="revenue-row-name">🔁 Retainer Klien Lama</div>
+            <div class="revenue-row-detail">5 klien × Rp4.000.000/bulan</div>
+          </div>
+          <div class="revenue-row-amount">Rp20JT</div>
+        </div>
+
+        <div class="revenue-total">
+          <div class="revenue-total-label">Total Revenue Estimasi / Bulan</div>
+          <div class="revenue-total-value">Rp199,5JT</div>
+          <div class="revenue-total-note">*Skenario konservatif. Skala tergantung traffic webinar & kapasitas delivery main offer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EXECUTOR VS STRATEGIST ══ -->
+  <div class="shift-section">
+    <div class="section-label">Positioning Shift</div>
+    <div class="section-title">Keluar dari Executor, Masuk sebagai Strategist</div>
+    <p class="section-sub">Ini bukan soal skill baru — ini soal apa yang kamu jual dan bagaimana kamu ngomongnya.</p>
+
+    <div class="shift-grid">
+      <div class="shift-card executor">
+        <div class="shift-card-header">
+          <span class="shift-card-icon">⛔</span>
+          <span class="shift-card-title">Executor Mode (Hindari ini)</span>
+        </div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Deliverable</strong>"Saya carikan lead untuk kamu" — kamu terjebak jadi vendor yang bisa diganti kapan saja</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Harga</strong>Bayar per task / per lead — pendapatan tidak bisa diprediksi, tidak bisa scale</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Keterlibatan</strong>Kamu yang ngerjain semua — waktu kamu habis, revenue mentok</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Posisi</strong>Dilihat sebagai "orang AI" — mudah ditawar, mudah dilepas saat budget dipotong</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Pertumbuhan</strong>Ingin tambah revenue? Harus tambah klien — tidak ada leverage</div></div>
+      </div>
+
+      <div class="shift-card strategist">
+        <div class="shift-card-header">
+          <span class="shift-card-icon">✅</span>
+          <span class="shift-card-title">Strategist Mode (Tuju ini)</span>
+        </div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Deliverable</strong>"Saya rancang sistem lead gen kamu + latih timmu menjalankannya" — klien bergantung pada sistemmu</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Harga</strong>Bayar per program / per hasil — retainer bulanan predictable, ada alasan untuk naik harga</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Keterlibatan</strong>Kamu arahkan, klien eksekusi — waktu kamu freed up untuk ambil klien lebih banyak</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Posisi</strong>Dilihat sebagai "advisor bisnis" — diundang ke meeting strategis, bukan diminta quote</div></div>
+        <div class="shift-item"><div class="shift-dot"></div><div class="shift-item-text"><strong>Pertumbuhan</strong>Scale lewat sistem (kursus, workshop, template) — revenue tumbuh tanpa tambah jam kerja</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
